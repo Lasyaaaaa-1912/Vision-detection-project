@@ -1,0 +1,107 @@
+# Experiment Configurations for Limited-Data Scenarios
+
+# Data scenarios
+data_scenarios:
+  full:
+    percentage: 100
+    description: "Full training set"
+    epochs: 100  # Full epochs for best performance
+    
+  half:
+    percentage: 50
+    description: "50% of training data"
+    epochs: 100
+    
+  quarter:
+    percentage: 25
+    description: "25% of training data"
+    epochs: 100
+    
+  tenth:
+    percentage: 10
+    description: "10% of training data"
+    epochs: 150  # More epochs for limited data
+
+# Experiment settings
+experiments:
+  # Random seed for data splitting reproducibility
+  seed: 42
+  
+  # Whether to use stratified sampling (maintains class distribution)
+  stratified: true
+  
+  # Number of runs per experiment (for statistical significance)
+  num_runs: 1  # Increase to 3-5 for more robust results
+  
+  # Evaluation metrics to track
+  metrics:
+    - "mAP@0.5"
+    - "mAP@0.5:0.95"
+    - "Precision"
+    - "Recall"
+    - "F1-Score"
+    - "Inference_Time"
+    - "GPU_Memory"
+    
+  # Save predictions for analysis
+  save_predictions: true
+  
+  # Generate visualizations
+  generate_plots: true
+
+# Comparative analysis settings
+analysis:
+  # Statistical tests
+  statistical_tests:
+    - "t-test"  # paired t-test for comparing models
+    - "wilcoxon"  # non-parametric alternative
+    
+  # Confidence level for statistical tests
+  confidence_level: 0.95
+  
+  # Plots to generate
+  plots:
+    - "performance_vs_data"  # Line plot: mAP vs data percentage
+    - "efficiency_comparison"  # Bar plot: data efficiency
+    - "inference_time"  # Bar plot: FPS comparison
+    - "model_size"  # Bar plot: parameter count
+    - "training_curves"  # Training loss/mAP over epochs
+    - "per_class_ap"  # Heatmap: AP per class per model
+    - "confusion_matrix"  # Confusion matrices
+    - "pr_curves"  # Precision-Recall curves
+    
+  # Export formats
+  export_formats:
+    - "png"
+    - "pdf"
+    - "csv"  # Tables
+    - "json"  # Raw results
+
+# Inference stability testing
+stability:
+  num_inference_runs: 10  # Run inference multiple times on same image
+  test_images: 100  # Number of test images to evaluate
+  metrics:
+    - "prediction_variance"  # Variance in bounding box coordinates
+    - "confidence_variance"  # Variance in confidence scores
+    - "detection_consistency"  # Percentage of consistent detections
+  
+# Resource tracking
+resources:
+  track_gpu_memory: true
+  track_training_time: true
+  track_inference_time: true
+  profile_model: true  # FLOPs, parameters, etc.
+
+# Results organization
+results:
+  base_dir: "results"
+  subdirs:
+    checkpoints: "checkpoints"
+    logs: "logs"
+    plots: "plots"
+    predictions: "predictions"
+    analysis: "analysis"
+  
+  # Naming convention
+  experiment_naming: "{model}_{data_pct}pct_{timestamp}"

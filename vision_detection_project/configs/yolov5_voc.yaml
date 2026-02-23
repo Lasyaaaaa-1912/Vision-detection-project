@@ -1,0 +1,112 @@
+# YOLOv5 Configuration for Pascal VOC 2012
+
+# Dataset paths (modify these to match your system)
+dataset:
+  train_path: "/VOC2012_train_val/JPEGImages"
+  val_path: "/VOC2012_train_val/JPEGImages"
+  test_path: "/VOC2012_test/JPEGImages"
+  ann_path: "/VOC2012_train_val/Annotations"
+  imagesets_path: "/VOC2012_train_val/ImageSets/Main"
+  
+# VOC Class Names (20 classes)
+nc: 20  # number of classes
+names:
+  0: aeroplane
+  1: bicycle
+  2: bird
+  3: boat
+  4: bottle
+  5: bus
+  6: car
+  7: cat
+  8: chair
+  9: cow
+  10: diningtable
+  11: dog
+  12: horse
+  13: motorbike
+  14: person
+  15: pottedplant
+  16: sheep
+  17: sofa
+  18: train
+  19: tvmonitor
+
+# Model Configuration
+model:
+  name: "yolov5s"  # yolov5s, yolov5m, yolov5l, yolov5x
+  pretrained: true
+  freeze_backbone: false  # Set to true for faster training with less data
+
+# Training Hyperparameters
+train:
+  epochs: 100
+  batch_size: 16
+  img_size: 640
+  workers: 4
+  
+  # Optimizer
+  optimizer: "Adam"
+  lr0: 0.001  # initial learning rate
+  lrf: 0.01  # final learning rate factor
+  momentum: 0.937
+  weight_decay: 0.0005
+  
+  # Scheduler
+  scheduler: "cosine"  # cosine, linear, step
+  warmup_epochs: 3
+  warmup_bias_lr: 0.1
+  
+  # Loss weights
+  box_loss_gain: 0.05
+  cls_loss_gain: 0.5
+  obj_loss_gain: 1.0
+  
+  # Augmentation
+  hsv_h: 0.015  # image HSV-Hue augmentation
+  hsv_s: 0.7    # image HSV-Saturation augmentation
+  hsv_v: 0.4    # image HSV-Value augmentation
+  degrees: 0.0  # image rotation (+/- deg)
+  translate: 0.1  # image translation (+/- fraction)
+  scale: 0.5    # image scale (+/- gain)
+  shear: 0.0    # image shear (+/- deg)
+  perspective: 0.0  # image perspective (+/- fraction)
+  flipud: 0.0   # image flip up-down (probability)
+  fliplr: 0.5   # image flip left-right (probability)
+  mosaic: 1.0   # image mosaic (probability)
+  mixup: 0.0    # image mixup (probability)
+  
+  # Early Stopping
+  patience: 20  # epochs to wait for improvement
+  
+  # Checkpointing
+  save_period: 10  # save checkpoint every x epochs
+  save_best: true
+
+# Validation
+val:
+  batch_size: 32
+  img_size: 640
+  conf_thres: 0.001  # confidence threshold
+  iou_thres: 0.6  # NMS IoU threshold
+  max_det: 300  # maximum detections per image
+
+# Evaluation
+eval:
+  iou_thres: 0.5  # IoU threshold for mAP calculation
+  conf_thres: 0.001
+
+# Hardware
+device: "cuda"  # cuda or cpu
+mixed_precision: true  # use AMP for faster training
+
+# Logging
+logging:
+  project: "vision_detection_project"
+  name: "yolov5_voc"
+  log_interval: 10  # log every N batches
+  tensorboard: true
+  wandb: false  # set to true if using Weights & Biases
+
+# Random seed for reproducibility
+seed: 42

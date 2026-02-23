@@ -1,0 +1,135 @@
+# DETR Configuration for Pascal VOC 2012
+
+# Dataset paths (modify these to match your system)
+dataset:
+  train_path: "/VOC2012_train_val/JPEGImages"
+  val_path: "/VOC2012_train_val/JPEGImages"
+  test_path: "/VOC2012_test/JPEGImages"
+  ann_path: "/VOC2012_train_val/Annotations"
+  imagesets_path: "/VOC2012_train_val/ImageSets/Main"
+
+# VOC Class Names (20 classes + background)
+nc: 20  # number of classes (excluding background)
+names:
+  0: aeroplane
+  1: bicycle
+  2: bird
+  3: boat
+  4: bottle
+  5: bus
+  6: car
+  7: cat
+  8: chair
+  9: cow
+  10: diningtable
+  11: dog
+  12: horse
+  13: motorbike
+  14: person
+  15: pottedplant
+  16: sheep
+  17: sofa
+  18: train
+  19: tvmonitor
+
+# Model Configuration
+model:
+  name: "facebook/detr-resnet-50"  # Pretrained DETR model
+  pretrained: true
+  
+  # Transformer architecture
+  hidden_dim: 256
+  nheads: 8  # number of attention heads
+  num_encoder_layers: 6
+  num_decoder_layers: 6
+  dim_feedforward: 2048
+  dropout: 0.1
+  
+  # Detection settings
+  num_queries: 100  # number of object queries
+  aux_loss: true  # use auxiliary decoding losses
+
+# Training Hyperparameters
+train:
+  epochs: 150  # DETR typically needs more epochs
+  batch_size: 4  # DETR requires smaller batch size due to memory
+  gradient_accumulation_steps: 4  # effective batch size = 16
+  img_size: 
+    min: 480
+    max: 800
+  workers: 4
+  
+  # Optimizer (AdamW recommended for transformers)
+  optimizer: "AdamW"
+  lr: 1.0e-4  # learning rate for transformer
+  lr_backbone: 1.0e-5  # learning rate for backbone (ResNet)
+  weight_decay: 1.0e-4
+  
+  # Scheduler
+  scheduler: "step"  # step or cosine
+  lr_drop: 100  # drop learning rate after this many epochs
+  lr_drop_factor: 0.1
+  
+  # Loss weights
+  bbox_loss_coef: 5.0  # L1 bounding box loss coefficient
+  giou_loss_coef: 2.0  # GIoU loss coefficient
+  class_loss_coef: 1.0  # classification loss coefficient
+  eos_coef: 0.1  # relative classification weight for no-object class
+  
+  # Matcher (Hungarian matching)
+  set_cost_class: 1.0
+  set_cost_bbox: 5.0
+  set_cost_giou: 2.0
+  
+  # Augmentation (using Albumentations)
+  augmentation:
+    horizontal_flip: 0.5
+    random_brightness_contrast: 0.2
+    hue_saturation_value: 0.1
+    random_scale: [0.8, 1.2]
+    normalize: true
+    
+  # Gradient clipping
+  clip_max_norm: 0.1
+  
+  # Early Stopping
+  patience: 30
+  
+  # Checkpointing
+  save_period: 10
+  save_best: true
+
+# Validation
+val:
+  batch_size: 4
+  img_size:
+    min: 480
+    max: 800
+  conf_thres: 0.7  # confidence threshold for predictions
+
+# Evaluation
+eval:
+  iou_thres: 0.5  # IoU threshold for mAP calculation
+  conf_thres: 0.7
+
+# Hardware
+device: "cuda"
+mixed_precision: true  # use AMP
+
+# Logging
+logging:
+  project: "vision_detection_project"
+  name: "detr_voc"
+  log_interval: 10
+  tensorboard: true
+  wandb: false
+
+# Random seed
+seed: 42
+
+# DETR-specific settings
+detr:
+  return_interm_layers: false  # return intermediate transformer states
+  masks: false  # set to true for panoptic segmentation
+  dilation: false  # use dilated convolutions in backbone
+  position_embedding: "sine"  # sine or learned
